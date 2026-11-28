@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DompetKeluarga — Anggaran Rumah Tangga</title>
+<meta name="description" content="DompetKeluarga: anggaran rumah tangga untuk keluarga Indonesia. Dasbor, perencana anggaran 50/30/20, pelacak pengeluaran, target tabungan, dan pengingat tagihan — semua berjalan di peramban, tanpa jaringan.">
+<link rel="stylesheet" href="style.css">
+<script src="data.js" defer></script>
+<script src="main.js" defer></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap head-in">
+    <a class="brand" href="#/dashboard"><span class="brand-mark">◈</span> Dompet<span>Keluarga</span></a>
+    <nav class="nav" aria-label="Navigasi utama">
+      <a href="#/dashboard" data-page="dashboard">Dasbor</a>
+      <a href="#/planner" data-page="planner">Perencana</a>
+      <a href="#/tracker" data-page="tracker">Pelacak</a>
+      <a href="#/goals" data-page="goals">Target</a>
+      <a href="#/bills" data-page="bills">Tagihan</a>
+      <a href="#/tips" data-page="tips">Tips &amp; Sumber</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="page-head">
+    <h1 id="page-title">Dasbor</h1>
+    <p class="sub">Keluarga Santoso · Jakarta · 4 jiwa · November 2026</p>
+  </div>
+
+  <!-- ============ DASBOR ============ -->
+  <section id="page-dashboard" aria-label="Dasbor">
+    <div class="cards">
+      <div class="card">
+        <p class="card-label">Pemasukan bulan ini</p>
+        <p class="card-value" id="sum-income">—</p>
+        <p class="card-note">2 × UMP DKI Jakarta 2026</p>
+      </div>
+      <div class="card">
+        <p class="card-label">Belanja bulan ini</p>
+        <p class="card-value" id="sum-spend">—</p>
+        <p class="card-note" id="sum-over">—</p>
+      </div>
+      <div class="card accent">
+        <p class="card-label">Tabungan bulan ini</p>
+        <p class="card-value" id="sum-saved">—</p>
+        <p class="card-note" id="save-note">—</p>
+      </div>
+      <div class="card">
+        <p class="card-label">Tagihan menunggu</p>
+        <p class="card-value small" id="due-soon">—</p>
+        <p class="card-note" id="goal-snap">—</p>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <h2>Belanja per kategori</h2>
+        <canvas id="donut" class="chart donut" width="360" height="280" role="img" aria-label="Diagram donat belanja per kategori"></canvas>
+        <ul id="cat-list" class="cat-list"></ul>
+      </div>
+      <div class="panel">
+        <h2>Tren 6 bulan terakhir</h2>
+        <canvas id="trend" class="chart trend" width="520" height="280" role="img" aria-label="Grafik batang pemasukan dan belanja enam bulan terakhir"></canvas>
+        <p class="hint">Belanja November naik karena cicilan motor dan hiburan keluarga. Tabungan bulan ini paling kecil dalam 6 bulan — lihat perencana untuk menyeimbangkannya.</p>
+        <h2 class="mt">Yang perlu diperhatikan</h2>
+        <ul class="notes">
+          <li>Makanan sudah <strong>Rp 450.000 di atas anggaran</strong> — belanja mingguan naik 4 kali.</li>
+          <li>Hiburan <strong>Rp 190.000 di atas anggaran</strong> — dua kali makan di luar + bioskop.</li>
+          <li>Perumahan tepat anggaran: kontrakan, listrik 1.300 VA, air, dan internet terkendali.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PERENCANA ============ -->
+  <section id="page-planner" aria-label="Perencana Anggaran" hidden>
+    <div class="panel">
+      <h2>Pemasukan rumah tangga</h2>
+      <div class="form-row">
+        <label>Gaji Ayah (Rp/bulan)
+          <input type="number" id="inc-a" min="0" step="1000">
+        </label>
+        <label>Gaji Ibu (Rp/bulan)
+          <input type="number" id="inc-b" min="0" step="1000">
+        </label>
+      </div>
+      <p class="hint">Contoh ini memakai UMP DKI Jakarta 2026 (Rp 5.729.876) untuk masing-masing. Ubah angkanya sesuai gajimu — semua hitungan di bawah ikut berubah.</p>
+    </div>
+
+    <div class="panel">
+      <h2>Anggaran per kategori</h2>
+      <table class="plan-table">
+        <thead><tr><th>Kategori</th><th>Anggaran (Rp/bulan)</th><th>% dari pemasukan</th></tr></thead>
+        <tbody id="plan-body"></tbody>
+        <tfoot>
+          <tr><td>Total pemasukan</td><td class="num" id="plan-income">—</td><td></td></tr>
+          <tr><td>Total anggaran</td><td class="num" id="plan-total">—</td><td></td></tr>
+          <tr><td>Sisa tidak teralokasi</td><td class="num" id="plan-rest">—</td><td></td></tr>
+        </tfoot>
+      </table>
+      <p class="hint">Anggaran tersimpan otomatis di perambanmu. Tombol di bawah mengembalikan contoh awal.</p>
+      <button type="button" class="btn" id="plan-reset">Kembalikan anggaran contoh</button>
+    </div>
+
+    <div class="panel">
+      <h2>Aturan 50/30/20 — anggaranmu vs patokan</h2>
+      <canvas id="gauge" class="chart gauge" width="760" height="64" role="img" aria-label="Batang aturan 50/30/20"></canvas>
+      <ul class="split">
+        <li><strong>Kebutuhan</strong> <span id="g-need">—</span></li>
+        <li><strong>Keinginan</strong> <span id="g-want">—</span></li>
+        <li><strong>Tabungan</strong> <span id="g-save">—</span></li>
+      </ul>
+      <p class="hint" id="gauge-note">—</p>
+      <p class="hint">Patokan 50/30/20 (Warren &amp; Tyagi, <em>All Your Worth</em>, 2005): 50% kebutuhan, 30% keinginan, 20% tabungan. Untuk rumah tangga berpenghasilan UMP, kebutuhan di atas 50% itu wajar — yang penting tabungan tidak nol.</p>
+    </div>
+  </section>
+
+  <!-- ============ PELACAK ============ -->
+  <section id="page-tracker" aria-label="Pelacak Pengeluaran" hidden>
+    <div class="panel">
+      <h2>Tambah pengeluaran</h2>
+      <form id="exp-form" class="form-grid">
+        <label>Tanggal
+          <input type="date" id="exp-date" value="2026-11-28" required>
+        </label>
+        <label>Kategori
+          <select id="exp-cat"></select>
+        </label>
+        <label>Jumlah (Rp)
+          <input type="number" id="exp-amount" min="1000" step="1000" placeholder="cth. 125000" required>
+        </label>
+        <label>Catatan
+          <input type="text" id="exp-note" maxlength="80" placeholder="cth. Belanja mingguan pasar">
+        </label>
+        <div class="form-actions">
+          <button type="submit" class="btn primary" id="exp-submit">Tambah pengeluaran</button>
+          <button type="button" class="btn" id="exp-cancel" hidden>Batal</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="panel">
+      <h2>Daftar pengeluaran November 2026</h2>
+      <div class="toolbar">
+        <label>Filter kategori
+          <select id="filter-cat">
+            <option value="all">Semua kategori</option>
+          </select>
+        </label>
+        <p class="toolbar-total" id="exp-count">—</p>
+      </div>
+      <ul id="exp-list" class="exp-list"></ul>
+      <p class="total-line" id="exp-total">—</p>
+    </div>
+  </section>
+
+  <!-- ============ TARGET ============ -->
+  <section id="page-goals" aria-label="Target Tabungan" hidden>
+    <div class="panel">
+      <h2>Target tabungan keluarga</h2>
+      <p class="hint" id="goal-total">—</p>
+      <div id="goal-list" class="goal-list"></div>
+    </div>
+    <div class="panel">
+      <h2>Buat target baru</h2>
+      <form id="goal-form" class="form-grid">
+        <label>Nama target
+          <input type="text" id="goal-name" maxlength="60" placeholder="cth. Umrah 2027" required>
+        </label>
+        <label>Target (Rp)
+          <input type="number" id="goal-target" min="10000" step="10000" placeholder="cth. 25000000" required>
+        </label>
+        <label>Sudah terkumpul (Rp)
+          <input type="number" id="goal-saved" min="0" step="10000" value="0">
+        </label>
+        <div class="form-actions">
+          <button type="submit" class="btn primary">Simpan target</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ============ TAGIHAN ============ -->
+  <section id="page-bills" aria-label="Tagihan dan Pengingat" hidden>
+    <div class="panel">
+      <h2>Tagihan November 2026</h2>
+      <p class="hint" id="bill-summary">—</p>
+      <ul id="bill-list" class="bill-list"></ul>
+      <p class="hint">Centang tagihan yang sudah dibayar — statusnya tersimpan di perambanmu. Dua tagihan di atas masih menunggu: langganan streaming (18 Nov) dan listrik PLN (20 Nov).</p>
+    </div>
+  </section>
+
+  <!-- ============ TIPS ============ -->
+  <section id="page-tips" aria-label="Tips dan Sumber Data" hidden>
+    <div class="panel">
+      <h2>Lima kebiasaan yang paling berpengaruh</h2>
+      <ol class="tips">
+        <li><strong>Bayar diri sendiri dulu.</strong> Pindahkan tabungan di tanggal gajian, sebelum uangnya sempat terpakai. Keluarga contoh menabung Rp 1.194.752 per bulan dari gajian.</li>
+        <li><strong>Pisahkan kebutuhan dan keinginan.</strong> Aturan 50/30/20 membantu, tapi untuk penghasilan UMP, kebutuhan 80% itu normal — jangan memaksakan 50% lalu gagal total.</li>
+        <li><strong>Catat setiap pengeluaran selama 30 hari.</strong> Kebanyakan keluarga kaget melihat pos makan di luar dan langganan kecil yang menumpuk.</li>
+        <li><strong>Siapkan dana darurat 3–6 bulan pengeluaran.</strong> Anjuran umum perencana keuangan; untuk keluarga contoh, targetnya Rp 20.000.000 (sekitar 3× belanja bulanan).</li>
+        <li><strong>Periksa tagihan langganan tiap tiga bulan.</strong> Satu langganan Rp 150.000 yang tidak dipakai sama dengan Rp 1.800.000 setahun.</li>
+      </ol>
+    </div>
+    <div class="panel">
+      <h2>Angka acuan yang dipakai situs ini</h2>
+      <table class="ref-table">
+        <thead><tr><th>Angka</th><th>Nilai</th><th>Sumber &amp; tahun</th></tr></thead>
+        <tbody>
+          <tr><td>UMP DKI Jakarta</td><td>Rp 5.729.876/bulan</td><td>Keputusan Gubernur DKI Jakarta, 2026 (2025: Rp 5.396.761)</td></tr>
+          <tr><td>Pengeluaran per kapita</td><td>Rp 1.657.281/bulan</td><td>BPS, Susenas Maret 2026</td></tr>
+          <tr><td>Pengeluaran makanan</td><td>Rp 825.306/bulan (49,8%)</td><td>BPS, Susenas Maret 2026</td></tr>
+          <tr><td>Pengeluaran bukan makanan</td><td>Rp 831.974/bulan (50,2%)</td><td>BPS, Susenas Maret 2026</td></tr>
+          <tr><td>Perumahan &amp; fasilitas RT</td><td>Rp 424.251/bulan</td><td>BPS, Susenas Maret 2026</td></tr>
+          <tr><td>Porsi makanan (nasional)</td><td>50,10%</td><td>BPS, Susenas 2024</td></tr>
+          <tr><td>Kelas menengah, per kapita</td><td>Rp 3,35 juta/bulan</td><td>BPS, Susenas Maret 2024</td></tr>
+          <tr><td>BPJS Kesehatan mandiri</td><td>Kelas 1 Rp 150.000 · Kelas 2 Rp 100.000 · Kelas 3 Rp 35.000/bulan</td><td>Perpres 64/2020, berlaku 2025</td></tr>
+          <tr><td>Tarif listrik PLN 1.300 VA</td><td>Rp 1.444,70/kWh</td><td>Permen ESDM 7/2024, Triwulan IV 2025</td></tr>
+          <tr><td>Tarif listrik PLN 900 VA-RTM</td><td>Rp 1.352/kWh</td><td>Permen ESDM 7/2024, Triwulan IV 2025</td></tr>
+          <tr><td>Aturan 50/30/20</td><td>50% kebutuhan · 30% keinginan · 20% tabungan</td><td>Warren &amp; Tyagi, <em>All Your Worth</em>, 2005</td></tr>
+        </tbody>
+      </table>
+      <p class="hint">Semua angka di atas diverifikasi dari publikasi resmi dan pemberitaan atas regulasinya pada November 2026. Angka contoh keluarga (gaji, kontrakan, belanja) adalah ilustrasi yang konsisten dengan angka-angka acuan ini.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p><strong>DompetKeluarga</strong> — anggaran rumah tangga untuk keluarga Indonesia. Data contoh keluarga Santoso tersimpan di perambanmu sendiri (localStorage); tidak ada data yang dikirim ke mana pun. <span id="year"></span></p>
+    <p><button type="button" class="btn small" id="reset-data">Kembalikan semua data contoh</button></p>
+  </div>
+</footer>
+</body>
+</html>
